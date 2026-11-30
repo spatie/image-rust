@@ -1,19 +1,29 @@
 [package]
-name = {{crate_name_quoted}}
-version = "0.1.0"
+name = "spatie-image"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.89"
-authors = [{{author_quoted}}]
-description = {{description_quoted}}
+authors = ["Freek Van der Herten <freek@spatie.be>"]
+description = "Manipulate images with an expressive API"
 license = "MIT"
-repository = "https://github.com/{{owner}}/{{repository}}"
-documentation = "https://docs.rs/{{crate_name}}"
+repository = "https://github.com/spatie/image-rust"
+documentation = "https://docs.rs/spatie-image"
 readme = "README.md"
-keywords = ["spatie"]
-categories = ["development-tools"]
+keywords = ["spatie", "image", "resize", "watermark", "crop"]
+categories = ["multimedia::images"]
 include = ["/src/", "/tests/*.rs", "/build.rs", "/docs/", "/README.md", "/LICENSE.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md", "/Cargo.lock"]
 
 [dependencies]
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
+spatie-image-optimizer = "1.0.2"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+default = []
+avif = ["image/avif"]
 
 [lints.rust]
 unsafe_code = "forbid"

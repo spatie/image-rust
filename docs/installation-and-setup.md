@@ -5,15 +5,19 @@ weight: 3
 
 Requires Rust 1.89 or newer. Install Rust using [rustup](https://rustup.rs/).
 
-Once the crate is published, add it to your application:
+Add it to your application:
 
 ```sh
-cargo add {{crate_name}}
+cargo add spatie-image
 ```
 
-Before publication, use a local path dependency:
+JPEG, PNG, WebP, GIF, TIFF and BMP support are enabled. Enable AVIF encoding when needed:
 
 ```toml
 [dependencies]
-{{crate_name}} = { path = "../{{repository}}" }
+spatie-image = { version = "1", features = ["avif"] }
 ```
+
+AVIF decoding is not enabled by this feature. WebP encoding is lossless-only. HEIC is not supported. Additional codecs can be enabled through a direct `image` dependency with the relevant features.
+
+Image manipulation itself needs no native image-processing tools. The optional `.optimize()` save hook uses tools installed on `PATH`, such as `jpegoptim`, `pngquant`, `optipng`, `gifsicle` and `cwebp`. See [encoding and optimization](encoding-and-optimization.md) for failure handling and tool requirements.

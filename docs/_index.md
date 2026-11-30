@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Manipulate images with an expressive API"
+githubUrl: https://github.com/spatie/image-rust
 branch: main
 ---

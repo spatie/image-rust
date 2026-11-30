@@ -1,7 +1,9 @@
 # Changelog
 
-All notable changes to `{{crate_name}}` will be documented in this file.
+All notable changes to `spatie-image` will be documented in this file.
 
-## Unreleased
+## 1.0.0 - 2026-11-30
 
-- Initial development.
+- Initial release with fit modes, anchored and focal crops, automatic EXIF orientation, compositing, borders, canvas resizing and color effects.
+- Fluent builder and extension methods on `image::DynamicImage`.
+- Unified encoder quality and a file optimization hook using `spatie-image-optimizer`.
