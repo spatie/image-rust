@@ -56,13 +56,12 @@ let thumbnail = cropped.crop_at(100, 100, Position::Center)?;
 # }
 ```
 
-`Image::load` and `Image::from_bytes` apply EXIF orientation automatically, including mirrored orientations. Focal coordinates always use 0–1 on both axes. `Image::from(pixels)` and `into_inner()` transfer an existing `DynamicImage` without copying its pixels.
-
-The six fit modes cover bounding-box resizing, exact-size canvases and cropping. `FillMax` and `Contain` allow upscaling; `Fill` and `Max` do not. Canvas and JPEG backgrounds default to white.
-
-Enable the `avif` feature for AVIF encoding. WebP encoding is lossless. Quality defaults to 85 and controls lossy JPEG/AVIF quality or lossless PNG compression effort; formats without a quality control retain their normal encoder behavior.
-
-Call `.optimize()` before saving to run [`spatie-image-optimizer`](https://crates.io/crates/spatie-image-optimizer) on the encoded file. Install the native tools you want to use. Use `.optimize_with(chain)` to supply strict failure handling or custom optimizers. In-memory `.encode()` does not run file optimizers.
+- `Image::load` and `Image::from_bytes` apply EXIF orientation, including mirrors. Focal coordinates use 0–1 on both axes.
+- `Image::from(pixels)` and `into_inner()` transfer a `DynamicImage` without copying its pixels. `inner()` and `inner_mut()` borrow it.
+- `FillMax` and `Contain` allow upscaling; `Fill` and `Max` do not. Canvas and JPEG backgrounds default to white.
+- Quality defaults to 85. It controls lossy JPEG/AVIF quality or lossless PNG compression effort. Enable `avif` for AVIF encoding. WebP encoding is lossless.
+- `.optimize()` runs [`spatie-image-optimizer`](https://crates.io/crates/spatie-image-optimizer) after saving. Install the native tools you need. `.optimize_with(chain)` accepts custom tools and strict errors. In-memory `.encode()` does not run file optimizers.
+- Fallible operations return typed `Error` variants. Match `InvalidQuality`, `InvalidDimensions` or other validation errors without parsing messages.
 
 See the [usage guide](https://github.com/spatie/image-rust/blob/main/docs/usage.md).
 

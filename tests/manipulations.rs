@@ -192,30 +192,55 @@ fn invalid_arguments_return_typed_errors_instead_of_panicking() {
     for result in [
         source.fit(Fit::Max, 0, 5, WHITE),
         source.crop_at(2, 0, Position::Center),
-        source.focal_crop(2, 2, f64::NAN, 0.5),
-        source.focal_crop(2, 2, 1.01, 0.5),
         source.focal_crop_and_resize(0, 2, 0.5, 0.5),
         source.resize_canvas(2, 0, Position::Center, WHITE),
-        source.gamma(f32::INFINITY),
-        source.gamma(0.0),
-        source.pixelate(0),
-        source.colorize(256, 0, 0),
-        source.insert(
+        DynamicImage::new_rgba8(0, 0).fit(Fit::Contain, 2, 3, WHITE),
+    ] {
+        assert!(
+            matches!(result, Err(Error::InvalidDimensions { .. })),
+            "{result:?}"
+        );
+    }
+    for x in [f64::NAN, -0.1, 1.01] {
+        assert!(matches!(
+            source.focal_crop(2, 2, x, 0.5),
+            Err(Error::InvalidFocalPoint { y: 0.5, .. })
+        ));
+    }
+    for value in [f32::INFINITY, 0.0, -1.0] {
+        assert!(matches!(source.gamma(value), Err(Error::InvalidGamma(gamma)) if gamma == value));
+    }
+    assert!(matches!(source.pixelate(0), Err(Error::InvalidBlockSize)));
+    assert!(matches!(
+        source.colorize(256, 0, -20),
+        Err(Error::InvalidColorOffset {
+            red: 256,
+            green: 0,
+            blue: -20
+        })
+    ));
+    assert!(matches!(source.insert(
             &source,
             Overlay {
                 opacity: -0.1,
                 ..Overlay::default()
             },
-        ),
+        ), Err(Error::InvalidOpacity(value)) if value == -0.1));
+    assert!(matches!(
         source.border(u32::MAX, WHITE, BorderType::Expand),
-        DynamicImage::new_rgba8(0, 0).fit(Fit::Contain, 2, 3, WHITE),
-    ] {
-        assert!(
-            matches!(result, Err(Error::InvalidArgument(_))),
-            "{result:?}"
-        );
+        Err(Error::BorderOverflow)
+    ));
+    assert!(matches!(
+        source.border(3, WHITE, BorderType::Shrink),
+        Err(Error::BorderTooWide)
+    ));
+    for quality in [0, 101, 255] {
+        assert!(matches!(Image::from(source.clone()).quality(quality),
+            Err(Error::InvalidQuality(value)) if value == quality));
     }
-    assert!(Image::from(source).quality(0).is_err());
+    for quality in [1, 100] {
+        assert!(Image::from(source.clone()).quality(quality).is_ok());
+    }
     assert!(Image::from_bytes(b"not an image").is_err());
 }
 

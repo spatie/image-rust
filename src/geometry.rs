@@ -70,7 +70,7 @@ pub enum BorderType {
 
 pub(crate) fn dimensions(width: u32, height: u32) -> Result<(), Error> {
     if width == 0 || height == 0 {
-        return Err(Error::InvalidArgument("Image dimensions must be nonzero"));
+        return Err(Error::InvalidDimensions { width, height });
     }
     Ok(())
 }

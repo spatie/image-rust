@@ -148,9 +148,7 @@ impl ImageExt for DynamicImage {
             || !(0.0..=1.0).contains(&x)
             || !(0.0..=1.0).contains(&y)
         {
-            return Err(Error::InvalidArgument(
-                "Focal coordinates must be finite and between 0 and 1",
-            ));
+            return Err(Error::InvalidFocalPoint { x, y });
         }
         let (width, height) = (width.min(self.width()), height.min(self.height()));
         let left = (x * f64::from(self.width()) - f64::from(width) / 2.0)
@@ -200,9 +198,7 @@ impl ImageExt for DynamicImage {
         geometry::dimensions(self.width(), self.height())?;
         geometry::dimensions(overlay.width(), overlay.height())?;
         if !options.opacity.is_finite() || !(0.0..=1.0).contains(&options.opacity) {
-            return Err(Error::InvalidArgument(
-                "Opacity must be finite and between 0 and 1",
-            ));
+            return Err(Error::InvalidOpacity(options.opacity));
         }
         let mut base = self.to_rgba8();
         let mut top = overlay.to_rgba8();
@@ -240,19 +236,17 @@ impl ImageExt for DynamicImage {
         if width == 0 {
             return Ok(self.clone());
         }
-        let double = width
-            .checked_mul(2)
-            .ok_or(Error::InvalidArgument("Border dimensions overflow"))?;
+        let double = width.checked_mul(2).ok_or(Error::BorderOverflow)?;
         match mode {
             BorderType::Expand => {
                 let w = self
                     .width()
                     .checked_add(double)
-                    .ok_or(Error::InvalidArgument("Border dimensions overflow"))?;
+                    .ok_or(Error::BorderOverflow)?;
                 let h = self
                     .height()
                     .checked_add(double)
-                    .ok_or(Error::InvalidArgument("Border dimensions overflow"))?;
+                    .ok_or(Error::BorderOverflow)?;
                 self.resize_canvas(w, h, Position::Center, color)
             }
             BorderType::Shrink => {
@@ -260,12 +254,12 @@ impl ImageExt for DynamicImage {
                     .width()
                     .checked_sub(double)
                     .filter(|&v| v > 0)
-                    .ok_or(Error::InvalidArgument("Border consumes the image width"))?;
+                    .ok_or(Error::BorderTooWide)?;
                 let h = self
                     .height()
                     .checked_sub(double)
                     .filter(|&v| v > 0)
-                    .ok_or(Error::InvalidArgument("Border consumes the image height"))?;
+                    .ok_or(Error::BorderTooWide)?;
                 self.resize_exact(w, h, FilterType::Lanczos3).resize_canvas(
                     self.width(),
                     self.height(),
@@ -306,9 +300,7 @@ impl ImageExt for DynamicImage {
 
     fn colorize(&self, red: i16, green: i16, blue: i16) -> Result<DynamicImage, Error> {
         if [red, green, blue].iter().any(|v| !(-255..=255).contains(v)) {
-            return Err(Error::InvalidArgument(
-                "Color offsets must be between -255 and 255",
-            ));
+            return Err(Error::InvalidColorOffset { red, green, blue });
         }
         let mut output = self.to_rgba8();
         for pixel in output.pixels_mut() {
@@ -322,7 +314,7 @@ impl ImageExt for DynamicImage {
     fn pixelate(&self, block_size: u32) -> Result<DynamicImage, Error> {
         geometry::dimensions(self.width(), self.height())?;
         if block_size == 0 {
-            return Err(Error::InvalidArgument("Pixel block size must be nonzero"));
+            return Err(Error::InvalidBlockSize);
         }
         let mut output = self.to_rgba8();
         for y in (0..self.height()).step_by(block_size as usize) {
@@ -351,7 +343,7 @@ impl ImageExt for DynamicImage {
 
     fn gamma(&self, gamma: f32) -> Result<DynamicImage, Error> {
         if !gamma.is_finite() || gamma <= 0.0 {
-            return Err(Error::InvalidArgument("Gamma must be finite and positive"));
+            return Err(Error::InvalidGamma(gamma));
         }
         let lut: [u8; 256] = std::array::from_fn(|v| {
             ((v as f64 / 255.0).powf(1.0 / f64::from(gamma)) * 255.0).round() as u8

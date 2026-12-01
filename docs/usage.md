@@ -135,3 +135,19 @@ let pixels = image.into_inner();
 # Ok(())
 # }
 ```
+
+## Handling invalid manipulations
+
+- Fallible operations return `Result<_, Error>` without changing the source pixels.
+- Match validation variants such as `InvalidDimensions`, `InvalidQuality`, `InvalidFocalPoint` and `InvalidOpacity`. They retain the rejected values; messages are for display, not parsing.
+- `InvalidColorOffset`, `InvalidBlockSize` and `InvalidGamma` identify invalid effects.
+- `BorderOverflow` means the dimensions overflow. `BorderTooWide` means an inside border leaves no content.
+- `Image`, `Io` and `Optimize` retain the underlying codec, filesystem or optimizer error as their source.
+
+```rust
+use spatie_image::{Error, Image};
+# let pixels = image::DynamicImage::new_rgb8(10, 6);
+
+let result = Image::from(pixels).quality(101);
+assert!(matches!(result, Err(Error::InvalidQuality(101))));
+```

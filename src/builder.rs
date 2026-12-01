@@ -78,7 +78,7 @@ impl Image {
     /// PNG uses lossless compression effort. Other lossless formats retain all pixels.
     pub fn quality(mut self, quality: u8) -> Result<Self, Error> {
         if !(1..=100).contains(&quality) {
-            return Err(Error::InvalidArgument("Quality must be between 1 and 100"));
+            return Err(Error::InvalidQuality(quality));
         }
         self.quality = quality;
         Ok(self)
