@@ -1,6 +1,6 @@
 [package]
 name = "spatie-image"
-version = "1.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 authors = ["Freek Van der Herten <freek@spatie.be>"]
@@ -15,7 +15,7 @@ include = ["/src/", "/tests/*.rs", "/build.rs", "/docs/", "/README.md", "/LICENS
 
 [dependencies]
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp"] }
-spatie-image-optimizer = "1.0.2"
+spatie-image-optimizer = "0.1.0"
 thiserror = "2"
 
 [dev-dependencies]

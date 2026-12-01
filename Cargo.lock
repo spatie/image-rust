@@ -1008,7 +1008,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "spatie-image"
-version = "1.0.0"
+version = "0.1.0"
 dependencies = [
  "image",
  "spatie-image-optimizer",
@@ -1018,9 +1018,9 @@ dependencies = [
 
 [[package]]
 name = "spatie-image-optimizer"
-version = "1.0.2"
+version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91e9a7df15711ea341357f928f4720a1c9392e5e208661245b5da95ddc58c511"
+checksum = "5b9af41cc758adbcb80f579dc2ad982df1e9a4048e03a70ef4876b42679403fa"
 dependencies = [
  "file-format",
  "same-file",
